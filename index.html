@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardápios do Chef – Acervo de Receitas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Tela de Login -->
+  <section id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <h1>Cardápios do Chef</h1>
+      <p class="subtitle">Acervo de Receitas e Publicação de Livros — Grupo 04 (CEUB)</p>
+
+      <div id="login-alert" class="alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-user">Usuário</label>
+          <input type="text" id="login-user" placeholder="Ex: admin" required>
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Senha</label>
+          <input type="password" id="login-pass" placeholder="Ex: 123" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Entrar</button>
+      </form>
+
+      <div class="demo-hint">
+        <strong>Contas de teste:</strong><br>
+        Admin: <code>admin</code> / <code>123</code><br>
+        Chef: <code>chef1</code> / <code>123</code> | Degustador: <code>degustador1</code> / <code>123</code><br>
+        Editor: <code>editor1</code> / <code>123</code> | Inativo: <code>inativo</code> / <code>123</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aplicação Principal -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>Cardápios do Chef – Acervo de Receitas</h1>
+      </div>
+      <div class="topbar-right">
+        <span id="user-badge"></span>
+        <a href="tests/test-runner.html" target="_blank" class="btn btn-light btn-sm" style="text-decoration:none;">Abrir Testes</a>
+        <button id="btn-reset-db" class="btn btn-light btn-sm" title="Restaurar dados iniciais">Restaurar BD</button>
+        <button id="btn-logout" class="btn btn-light btn-sm">Sair</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="active" data-tab="dashboard">Painel</button>
+      <button data-tab="receitas">Receitas</button>
+      <button data-tab="empregados">Empregados</button>
+      <button data-tab="cadastros">Categorias &amp; Ingredientes</button>
+      <button data-tab="degustacoes">Degustações</button>
+      <button data-tab="livros">Livros</button>
+    </nav>
+
+    <main class="container">
+      <div id="app-alert" class="alert"></div>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section">
+        <div class="grid-cards" id="dashboard-stats"></div>
+        <div class="two-col">
+          <div class="panel">
+            <h2>Acompanhamento de Cozinheiros (Prazo 45 dias / Meta)</h2>
+            <table>
+              <thead>
+                <tr><th>Cozinheiro</th><th>Ingresso</th><th>Meta/mês</th><th>Situação</th></tr>
+              </thead>
+              <tbody id="dash-cozinheiros"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Registro de Eventos (Logs)</h2>
+            <table>
+              <thead>
+                <tr><th>Data/Hora</th><th>Evento</th></tr>
+              </thead>
+              <tbody id="dash-logs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: RECEITAS -->
+      <section id="tab-receitas" class="tab-section hidden">
+        <div class="panel">
+          <h2 id="receita-form-title">Cadastrar Nova Receita</h2>
+          <form id="receita-form">
+            <input type="hidden" id="rec-edit-id">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="rec-codigo">Código Único *</label>
+                <input type="text" id="rec-codigo" placeholder="Ex: REC-003" required>
+              </div>
+              <div class="form-group">
+                <label for="rec-nome">Nome da Receita *</label>
+                <input type="text" id="rec-nome" placeholder="Ex: Torta de Limão" required>
+              </div>
+              <div class="form-group">
+                <label for="rec-chef">Cozinheiro (Chef) *</label>
+                <select id="rec-chef" required></select>
+              </div>
+              <div class="form-group">
+                <label for="rec-categoria">Categoria *</label>
+                <select id="rec-categoria" required></select>
+              </div>
+              <div class="form-group">
+                <label for="rec-data">Data de Invenção *</label>
+                <input type="date" id="rec-data" required>
+              </div>
+              <div class="form-group">
+                <label for="rec-porcoes">Porções *</label>
+                <input type="number" id="rec-porcoes" min="1" value="4" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Ingredientes (quantidade obrigatória; medida opcional ex: ovo)</label>
+              <div id="rec-ingredientes-container"></div>
+              <div>
+                <button type="button" id="btn-add-ing-row" class="btn btn-secondary btn-sm">+ Adicionar Ingrediente</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rec-preparo">Modo de Preparo *</label>
+              <textarea id="rec-preparo" rows="3" placeholder="Descreva o passo a passo da receita..." required></textarea>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary" id="btn-save-receita">Salvar Receita</button>
+              <button type="button" class="btn btn-secondary hidden" id="btn-cancel-receita">Cancelar Edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Acervo de Receitas</h2>
+          <div class="search-bar">
+            <input type="text" id="busca-receita" placeholder="Buscar por nome, código, categoria ou chef...">
+            <button type="button" class="btn btn-secondary" id="btn-buscar-receita">Buscar</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Receita</th>
+                <th>Chef</th>
+                <th>Categoria</th>
+                <th>Porções</th>
+                <th>Nota Média</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-receitas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: EMPREGADOS -->
+      <section id="tab-empregados" class="tab-section hidden">
+        <div class="panel">
+          <h2>Cadastrar Empregado</h2>
+          <form id="empregado-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="emp-rg">RG *</label>
+                <input type="text" id="emp-rg" placeholder="Ex: 55.123.456-7" required>
+              </div>
+              <div class="form-group">
+                <label for="emp-nome">Nome Completo *</label>
+                <input type="text" id="emp-nome" required>
+              </div>
+              <div class="form-group">
+                <label for="emp-cargo">Cargo *</label>
+                <select id="emp-cargo" required>
+                  <option value="Cozinheiro">Cozinheiro</option>
+                  <option value="Degustador">Degustador</option>
+                  <option value="Editor">Editor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="emp-data">Data de Ingresso *</label>
+                <input type="date" id="emp-data" required>
+              </div>
+              <div class="form-group">
+                <label for="emp-salario">Salário (R$) *</label>
+                <input type="number" id="emp-salario" step="0.01" min="1" required>
+              </div>
+            </div>
+
+            <div id="chef-extra-fields" class="form-grid">
+              <div class="form-group">
+                <label for="emp-fantasia">Nome Fantasia de "Chef" (opcional)</label>
+                <input type="text" id="emp-fantasia" placeholder="Ex: Chef Alex">
+              </div>
+              <div class="form-group">
+                <label for="emp-restaurantes">Restaurantes onde trabalhou (separados por vírgula)</label>
+                <input type="text" id="emp-restaurantes" placeholder="Ex: D.O.M., Maní">
+              </div>
+              <div class="form-group">
+                <label for="emp-meta">Meta de Receitas/Mês</label>
+                <input type="number" id="emp-meta" min="1" value="3">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Cadastrar Empregado</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Empregados Cadastrados</h2>
+          <table>
+            <thead>
+              <tr><th>RG</th><th>Nome</th><th>Cargo</th><th>Ingresso</th><th>Salário</th><th>Extras (Chef)</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="lista-empregados"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: CATEGORIAS & INGREDIENTES -->
+      <section id="tab-cadastros" class="tab-section hidden">
+        <div class="two-col">
+          <div class="panel">
+            <h2>Categorias Fixas de Receitas</h2>
+            <form id="categoria-form" class="search-bar">
+              <input type="text" id="cat-nome" placeholder="Nova categoria (ex: Massa)" required>
+              <button type="submit" class="btn btn-primary">Adicionar</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Categoria</th><th>Qtd. Receitas</th></tr></thead>
+              <tbody id="lista-categorias"></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h2>Cadastro de Ingredientes</h2>
+            <form id="ingrediente-form">
+              <div class="form-group">
+                <label for="ing-nome">Nome Único *</label>
+                <input type="text" id="ing-nome" placeholder="Ex: Kiri" required>
+              </div>
+              <div class="form-group">
+                <label for="ing-desc">Descrição *</label>
+                <input type="text" id="ing-desc" placeholder="Descrição do ingrediente (útil para exóticos)" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-bottom:12px;">Cadastrar Ingrediente</button>
+            </form>
+            <table>
+              <thead><tr><th>Ingrediente</th><th>Descrição</th></tr></thead>
+              <tbody id="lista-ingredientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DEGUSTAÇÕES -->
+      <section id="tab-degustacoes" class="tab-section hidden">
+        <div class="panel">
+          <h2>Registrar Teste de Degustação</h2>
+          <form id="degustacao-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="deg-receita">Receita *</label>
+                <select id="deg-receita" required></select>
+              </div>
+              <div class="form-group">
+                <label for="deg-degustador">Degustador *</label>
+                <select id="deg-degustador" required></select>
+              </div>
+              <div class="form-group">
+                <label for="deg-data">Data do Teste *</label>
+                <input type="date" id="deg-data" required>
+              </div>
+              <div class="form-group">
+                <label for="deg-nota">Nota (0 a 10) *</label>
+                <input type="number" id="deg-nota" step="0.1" min="0" max="10" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="deg-obs">Observação (opcional)</label>
+              <input type="text" id="deg-obs" placeholder="Comentários sobre sabor, textura, apresentação...">
+            </div>
+            <button type="submit" class="btn btn-primary">Registrar Degustação</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Histórico de Degustações</h2>
+          <div id="degustadores-alerta" style="margin-bottom:10px;"></div>
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Receita</th><th>Degustador</th><th>Nota</th><th>Observação</th></tr>
+            </thead>
+            <tbody id="lista-degustacoes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: LIVROS -->
+      <section id="tab-livros" class="tab-section hidden">
+        <div class="panel">
+          <h2>Publicar Novo Livro de Receitas</h2>
+          <form id="livro-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="liv-titulo">Título Único *</label>
+                <input type="text" id="liv-titulo" placeholder="Ex: Receitas de Outono" required>
+              </div>
+              <div class="form-group">
+                <label for="liv-isbn">Código ISBN Único *</label>
+                <input type="text" id="liv-isbn" placeholder="Ex: 978-85-333-0999-1" required>
+              </div>
+              <div class="form-group">
+                <label for="liv-editor">Editor Responsável *</label>
+                <select id="liv-editor" required></select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Receitas do Livro (podem ser inéditas ou já publicadas em outros livros) *</label>
+              <div id="liv-receitas-checks" class="checkbox-list"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Cadastrar Livro</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Catálogo de Livros</h2>
+          <table>
+            <thead>
+              <tr><th>Título</th><th>ISBN</th><th>Editor</th><th>Receitas Incluídas</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="lista-livros"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

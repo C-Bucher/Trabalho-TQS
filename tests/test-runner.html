@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Execução de Testes Automatizados – Cardápios do Chef</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Suíte de Testes Automatizados – Cardápios do Chef (Grupo 04)</h1>
+    <div class="topbar-right">
+      <button id="btn-rerun" class="btn btn-light btn-sm">Executar Novamente</button>
+      <a href="../index.html" class="btn btn-light btn-sm" style="text-decoration:none;">Voltar ao Sistema</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-cards" id="test-summary"></div>
+
+    <div class="panel">
+      <h2>Resultados dos Casos de Teste (Unitários e Funcionais)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Descrição do Caso de Teste</th><th>Status</th><th>Detalhes</th></tr>
+        </thead>
+        <tbody id="test-results"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/validators.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
